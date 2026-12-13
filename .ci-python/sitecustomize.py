@@ -1,14 +1,14 @@
-"""Narrow workaround for Tiny Tapeout support-tools GitPython SHA-256 incompatibility.
+"""Compatibility shim for Tiny Tapeout's GitPython metadata calls on SHA-256 repos.
 
-The current support-tools release uses GitPython 3.1.45, whose Repo.commit()
-cannot parse 64-character SHA-256 refs. Git itself handles these repositories
-correctly. These methods only populate non-functional build metadata, so use
-the Git CLI for the three metadata queries instead of GitPython's object model.
+The support-tools code uses GitPython 3.1.45, whose ref parser rejects the
+64-character object IDs used by this repository. These values are metadata
+only; the actual hardening remains the official Tiny Tapeout flow.
 """
 from __future__ import annotations
 
 import os
 import subprocess
+import sys
 
 
 def _git(cwd: str, *args: str) -> str:
@@ -21,9 +21,13 @@ def _git(cwd: str, *args: str) -> str:
     return result.stdout.strip()
 
 
+_workspace = os.environ.get("GITHUB_WORKSPACE", os.getcwd())
+_tt_dir = os.path.join(_workspace, "tt")
+if os.path.isdir(_tt_dir) and _tt_dir not in sys.path:
+    # sitecustomize can run before Python prepends the script's own directory.
+    sys.path.insert(0, _tt_dir)
+
 try:
-    # With tt_tool.py invoked as ./tt/tt_tool.py, /workspace/tt is sys.path[0].
-    # Thus importing 'project' here patches the exact module tt_tool.py loads.
     import project as _tt_project
 
     def _get_git_remote(self) -> str:
@@ -47,7 +51,11 @@ try:
     _tt_project.Project.get_git_remote = _get_git_remote
     _tt_project.Project.get_git_commit_hash = _get_git_commit_hash
     _tt_project.Project.get_tt_tools_version = _get_tt_tools_version
-except Exception:
-    # Site initialization also runs for pip and unrelated Python commands,
-    # before tt-support-tools has necessarily been installed.
-    pass
+    print("[PinForge] Tiny Tapeout SHA-256 metadata compatibility active", file=sys.stderr)
+except Exception as exc:
+    # Do not interfere with Python commands that run before tt-support-tools
+    # and its dependencies are installed.
+    print(
+        f"[PinForge] SHA-256 metadata compatibility not active yet: {type(exc).__name__}: {exc}",
+        file=sys.stderr,
+    )
