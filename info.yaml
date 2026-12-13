@@ -1,0 +1,46 @@
+# Tiny Tapeout project information
+project:
+  title:        "PinForge"
+  author:       "ItzD3F4U7T"
+  discord:      ""
+  description:  "A programmable deterministic digital-I/O engine for firmware-defined protocol emulation."
+  language:     "Verilog"
+  clock_hz:     60000000
+  tiles:        "8x4"
+  top_module:   "tt_um_itzd3f4u7t_pinforge"
+  source_files:
+    - "project.v"
+    - "pinforge_host.v"
+    - "pinforge_core.v"
+
+pinout:
+  # Host SPI CS uses UI0. SCK/MOSI use UIO0/UIO1 while host-selected.
+  ui[0]: "HOST_CS_N (reserved)"
+  ui[1]: "GPIO_IN0"
+  ui[2]: "GPIO_IN1"
+  uib3]: "GPIO_IN2"
+  ui[4]: "GPIO_IN3"
+  ui[5]: "GPIO_IN4"
+  ui[6]: "GPIO_IN5"
+  ui[7]: "GPIO_IN6"
+
+  # uo[0] is host status/MISO while selected and GPIO_OUT0 otherwise.
+  uo[0]: "HOST_MISO_STATUS / GPIO_OUT0"
+  uo[1]: "GPIO_OUT1"
+  uo[2]: "GPIO_OUT2"
+  uo[3]: "GPIO_OUT3"
+  uo[4]: "GPIO_OUT4"
+  uo[5]: "GPIO_OUT5"
+  uo[6]: "GPIO_OUT6"
+  uo[7]: "GPIO_OUT7"
+
+  uio[0]: "HOST_SCK / GPIO_BIDIR0"
+  uio[1]: "HOST_MOSI / GPIO_BIDIR1"
+  uio[2]: "GPIO_BIDIR2"
+  uio[3]: "GPIO_BIDIR3"
+  uio[4]: "GPIO_BIDIR4"
+  uio[5]: "GPIO_BIDIR5"
+  uio[6]: "GPIO_BIDIR6"
+  uio[7]: "GPIO_BIDIR7"
+
+yaml_version: 6

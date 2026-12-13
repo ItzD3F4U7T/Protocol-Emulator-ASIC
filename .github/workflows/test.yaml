@@ -1,0 +1,40 @@
+name: test
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+      - name: Run Cocotb RTL tests
+        run: |
+          cd test
+          make clean
+          make
+          python -m cocotb_tools.check_results results.xml
+      - name: Run Python tool and model tests
+        run: python -m pytest -q test/test_assembler.py test/test_protocol_models.py test/test_upload_image.py
+      - name: Test Summary
+        uses: test-summary/action@v2.6
+        with:
+          paths: "test/results.xml"
+        if: always()
+      - name: Upload test artifacts
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pinforge-test-results
+          path: |
+            test/tb.fst
+            test/results.xml
+            test/output/*
