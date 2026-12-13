@@ -109,7 +109,7 @@ module pinforge_core (
                     OP_NOP: begin
                         // No operation.
                     end
-                    OP_LDI* begin
+                    OP_LDI: begin
                         regs[rd] <= instruction[7:0];
                     end
                     OP_OUT: begin
