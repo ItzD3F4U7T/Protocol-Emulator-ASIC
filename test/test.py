@@ -7,7 +7,7 @@ from protocol_models import decode_uart_8n1, spi_mode0_expected
 
 CS_N = 0
 CMD_WRITE, CMD_RUN, CMD_STOP = 0xA5, 0x5A, 0x3C
-CLK_PERIOD_NS = 16.667  # 1 ps simulator precision; ~59.999 MHz
+CLK_PERIOD_NS = 16.668  # even picoseconds for a 50/50 clock; ~59.995 MHz
 
 
 def host_frame(command: int, address: int = 0, instruction: int = 0) -> int:

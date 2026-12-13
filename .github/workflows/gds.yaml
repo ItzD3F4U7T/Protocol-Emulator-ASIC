@@ -12,6 +12,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Configure Git SHA-256 compatibility for Tiny Tapeout metadata
+        shell: bash
+        run: echo "PYTHONPATH=$GITHUB_WORKSPACE/.ci-python:${PYTHONPATH:-}" >> "$GITHUB_ENV"
       - name: Build CMOS5L GDS
         uses: TinyTapeout/tt-gds-action@ttihp27a
         with:
